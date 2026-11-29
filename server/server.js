@@ -97,21 +97,26 @@ app.get('/api/health', (_req, res) => {
 /* ──────────────────────────── Static Client Serving ──────────────────────── */
 
 /**
- * In production (NODE_ENV=production), serve built client files from client/dist
- * and return index.html for any non-/api route (SPA client-side routing).
+ * Serve built client files from client/dist and return index.html for any non-/api route.
+ * Checks for the existence of client/dist/index.html so it works both when NODE_ENV=production
+ * and whenever client assets are built.
  */
-if (process.env.NODE_ENV === 'production') {
+const indexPath = path.join(clientDistPath, 'index.html');
+const hasBuiltClient = fs.existsSync(indexPath);
+
+if (process.env.NODE_ENV === 'production' || hasBuiltClient) {
   app.use(express.static(clientDistPath));
 
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) {
       return next();
     }
-    const indexPath = path.join(clientDistPath, 'index.html');
     if (fs.existsSync(indexPath)) {
       res.sendFile(indexPath);
     } else {
-      next();
+      res.status(503).send(
+        '<h1>App building...</h1><p>Client build not found. Please ensure the build command is <code>npm run build</code> or <code>npm install && npm run build</code> on Render.</p>'
+      );
     }
   });
 }

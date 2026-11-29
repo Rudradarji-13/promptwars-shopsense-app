@@ -16,7 +16,9 @@
     "client": "npm run --workspace client dev",
     "test": "npm test --workspaces",
     "test:node": "npm run test:node --workspace server",
-    "lint": "npx eslint . --ext .js,.jsx"
+    "lint": "npx eslint . --ext .js,.jsx",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

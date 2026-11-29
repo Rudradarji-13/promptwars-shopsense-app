@@ -41,6 +41,9 @@ const CONFIG = Object.freeze({
   /** Maximum CSV upload size in bytes (1 MiB). */
   MAX_CSV_FILE_SIZE: 1 * 1024 * 1024,
 
+  /** Maximum allowed data rows per CSV upload. */
+  MAX_CSV_ROWS: 5000,
+
   /** Maximum JSON request body size (Express body‑parser notation). */
   MAX_REQUEST_BODY_SIZE: '2mb',
 

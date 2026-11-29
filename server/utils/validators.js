@@ -86,7 +86,10 @@ export const promoRequestSchema = z
       .array(promoItemSchema)
       .max(CONFIG.MAX_ITEMS_PER_AI_BATCH, `Maximum ${CONFIG.MAX_ITEMS_PER_AI_BATCH} items per batch`)
       .optional(),
-    itemIds: z.array(z.string().uuid('Each item ID must be a valid UUID')).optional(),
+    itemIds: z
+      .array(z.string().uuid('Each item ID must be a valid UUID'))
+      .max(CONFIG.MAX_ITEMS_PER_AI_BATCH, `Maximum ${CONFIG.MAX_ITEMS_PER_AI_BATCH} items per batch`)
+      .optional(),
     language: z.enum(['en', 'hi', 'hinglish']).default('en'),
     regenerate: z.boolean().optional().default(false),
   })

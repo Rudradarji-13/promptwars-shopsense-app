@@ -220,6 +220,23 @@ router.post('/csv', async (req, res, next) => {
 
     const { items: parsedItems, errors, totalRows = 0 } = parseCSV(csvContent);
 
+    // Maximum row count limit check
+    if (totalRows > CONFIG.MAX_CSV_ROWS) {
+      const errorMsg = `File has ${totalRows} rows. Maximum allowed is ${CONFIG.MAX_CSV_ROWS} rows.`;
+      return res.status(400).json({
+        error: errorMsg,
+        added: 0,
+        errors: [{
+          row: 0,
+          field: 'rows',
+          value: `${totalRows} rows`,
+          reason: errorMsg,
+          message: errorMsg,
+        }],
+        items: [],
+      });
+    }
+
     // Empty file check
     if (errors.length > 0 && errors[0].reason === 'The file is empty.') {
       return res.status(400).json({

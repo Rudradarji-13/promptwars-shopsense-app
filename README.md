@@ -1,6 +1,8 @@
 # 🏪 ShopSense — AI-Powered Inventory Triage & Hyperlocal Promo Assistant
 
 > A production-grade web application built for independent local shops (Kirana, grocery, bakeries, pharmacies, boutiques) to eliminate dead stock, prevent stockouts, stop expiry losses, and generate instant, margin-safe WhatsApp broadcasts and shelf-sign promotions in under 3 clicks.
+>
+> 📋 **Features & Technical Inventory**: See [FEATURES.md](file:///c:/Users/Rudra/OneDrive/Desktop/promptwars-shopsense-app/FEATURES.md) for a comprehensive, verified inventory of all implemented features, architecture, and technology choices.
 
 ---
 
@@ -290,7 +292,22 @@ The discount engine (`server/utils/discountCalculator.js`) guarantees profit mar
 
 ---
 
-## 7. Testing Instructions
+## 7. Known Dependency Advisories
+
+Running `npm audit --omit=dev` reports a known advisory in the production dependency `zod` (`zod <= 3.22.4`, relating to excessive memory consumption during validation of very large recursive or deeply nested schema arrays). Addressing this advisory directly requires a major breaking version upgrade of Zod.
+
+In ShopSense, this theoretical vector is fully **mitigated through multiple defensive architectural layers**:
+1. **Request Body Size Limit**: Incoming JSON request bodies are strictly capped at `2mb` by Express parser middleware, preventing oversized payloads from reaching Zod validation.
+2. **CSV File Size Limit**: CSV uploads are strictly capped at `1 MiB` (`CONFIG.MAX_CSV_FILE_SIZE`). Files exceeding this size are rejected with HTTP 413 before parsing.
+3. **Row Count Enforcement**: The CSV import pipeline strictly limits uploads to a maximum of 5,000 rows (`CONFIG.MAX_CSV_ROWS`), preventing array exhaustion.
+4. **Promo Request Item Caps**: Promotional copy requests are strictly constrained in Zod schemas using `.max(CONFIG.MAX_ITEMS_PER_AI_BATCH)` (capped at 10 items per batch for both inline `items` and `itemIds`).
+5. **Rate Limiting**: AI endpoints are guarded by `express-rate-limit` (20 calls/minute per IP window), eliminating rapid repeated burst attacks.
+
+*All other remaining audit findings exist exclusively in development-only tooling (such as test runners, Vite development server plugins, and ESLint) and are not deployed in production.*
+
+---
+
+## 8. Testing Instructions
 
 ShopSense includes comprehensive test suites across both server and client using **Vitest** and **Supertest**.
 
@@ -371,7 +388,7 @@ npm run test:node
 
 ---
 
-## 8. Accessibility (WCAG AA & Inclusive Design)
+## 9. Accessibility (WCAG AA & Inclusive Design)
 
 - **Semantic HTML & Landmarks**: Uses `<header>`, `<main id="main-content">`, `<section>`, `<aside>`, `<table>`, and `<footer>`.
 - **Keyboard Navigation**:
@@ -386,7 +403,7 @@ npm run test:node
 
 ---
 
-## 9. Assumptions Made
+## 10. Assumptions Made
 
 1. **Single Shop Profile**: The app is designed as a single-store solution for an independent shop owner with persistent local storage in JSON format.
 2. **Indian Kirana Context**: Currency defaults to Indian Rupees (INR / ₹) with lakhs/crores formatting, and languages include English, Hindi, and Hinglish.
@@ -396,7 +413,7 @@ npm run test:node
 
 ---
 
-## 10. Future Improvements
+## 11. Future Improvements
 
 - **Barcode Scanning**: Scan EAN-13 barcodes using phone cameras via WebRTC.
 - **Thermal Receipt & Shelf Label Printing**: Direct ESC/POS printing for 2-inch and 3-inch thermal printers.

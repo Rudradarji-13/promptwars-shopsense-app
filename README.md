@@ -185,7 +185,47 @@ npm run dev
 
 ---
 
-## 5. How Triage & Discount Logic Works
+## 5. Deploying to Render (Single Web Service)
+
+ShopSense is pre-configured to deploy as a unified **Render Web Service** where the Express server serves both the REST API and the compiled Vite React frontend from a single container.
+
+### Render Configuration Settings
+
+When creating a new **Web Service** on [Render](https://render.com), connect your repository and configure the following settings:
+
+| Setting | Value |
+| :--- | :--- |
+| **Name** | `shopsense` (or your choice) |
+| **Language / Environment** | `Node` |
+| **Branch** | `main` |
+| **Root Directory** | *(leave blank / repository root)* |
+| **Build Command** | `npm install && npm run build` |
+| **Start Command** | `npm start` |
+| **Health Check Path** | `/api/health` |
+
+### Render Environment Variables
+
+Add the following environment variables in the Render dashboard:
+
+| Variable | Value | Notes |
+| :--- | :--- | :--- |
+| `NODE_ENV` | `production` | Enables production static file serving and client-side routing fallback |
+| `PORT` | `10000` | Render sets `PORT` automatically; the server binds to `0.0.0.0` and listens on `process.env.PORT` |
+| `GEMINI_API_KEY` | `AIzaSy...` | Optional: Your Google Gemini API key. If omitted, ShopSense operates 100% offline via template copy |
+| `CLIENT_ORIGIN` | *(leave empty)* | In production, same-origin requests are automatically permitted. Only set this if hosting frontend on a custom separate domain |
+| `EXPIRY_WARNING_DAYS`| `7` | Optional: Threshold in days for the `EXPIRING_SOON` triage bucket |
+
+### How It Works in Production
+1. **Build Phase (`npm run build`)**: Vite builds the production client bundle into `client/dist`.
+2. **Start Phase (`npm start`)**: Executes `node server/server.js`.
+3. **Static File Serving**: Express serves all static assets from `client/dist`.
+4. **SPA Routing**: Any non-`/api` route falls back to `client/dist/index.html`.
+5. **API Calls**: The React client uses relative URLs (`/api/...`), so all requests route seamlessly to the same Render host with zero CORS friction.
+6. **Liveness Probe**: `GET /api/health` responds with `HTTP 200` and `{ status: "ok" }`.
+
+---
+
+## 6. How Triage & Discount Logic Works
 
 ### Deterministic Triage Hierarchy
 The triage algorithm (`server/services/triageService.js`) uses strict priority evaluation:

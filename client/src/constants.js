@@ -1,4 +1,4 @@
-export const API_BASE = 'http://localhost:3001/api';
+export const API_BASE = '/api';
 
 export const TRIAGE_STATUS = Object.freeze({
   EXPIRED: 'EXPIRED',

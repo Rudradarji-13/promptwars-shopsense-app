@@ -13,8 +13,8 @@ const CONFIG = Object.freeze({
   /** HTTP port the Express server listens on. */
   PORT: parseInt(process.env.PORT, 10) || 3001,
 
-  /** Allowed CORS origin (the Vite dev server by default). */
-  CLIENT_ORIGIN: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  /** Allowed CORS origin (the Vite dev server by default in dev, or empty/configured in prod). */
+  CLIENT_ORIGIN: process.env.CLIENT_ORIGIN || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'),
 
   /* ───── Business rules ───── */
 

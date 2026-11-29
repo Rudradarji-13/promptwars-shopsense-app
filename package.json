@@ -1,0 +1,24 @@
+{
+  "name": "shopsense",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "setup": "npm install",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "npm run --workspace server dev",
+    "client": "npm run --workspace client dev",
+    "test": "npm test --workspaces",
+    "test:node": "npm run test:node --workspace server",
+    "lint": "npx eslint . --ext .js,.jsx"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.0"
+  }
+}
